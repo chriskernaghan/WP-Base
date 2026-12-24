@@ -1,0 +1,90 @@
+---
+// Festive snow. Decorative only: it ignores clicks, is hidden from screen
+// readers, stays off for anyone who prefers reduced motion, and stops on
+// 4 January via the .holiday-over class set in AnnouncementBar.astro.
+//
+// To remove it early, delete <Snow /> and its import from BaseLayout.astro.
+
+const COUNT = 28;
+
+// Fixed "random" values worked out at build time, so no JavaScript is needed.
+const rand = (i: number, salt: number) => {
+  const x = Math.sin(i * 127.1 + salt * 311.7) * 43758.5453;
+  return x - Math.floor(x);
+};
+
+const flakes = Array.from({ length: COUNT }, (_, i) => {
+  const duration = 16 + rand(i, 1) * 16;
+  return [
+    `--x:${(((i + rand(i, 2)) / COUNT) * 100).toFixed(2)}%`,
+    `--size:${(7 + rand(i, 3) * 9).toFixed(1)}px`,
+    `--duration:${duration.toFixed(1)}s`,
+    `--delay:-${(rand(i, 4) * duration).toFixed(1)}s`,
+    `--drift:${(rand(i, 5) * 80 - 40).toFixed(0)}px`,
+    `--alpha:${(0.35 + rand(i, 6) * 0.35).toFixed(2)}`,
+  ].join(';');
+});
+---
+
+<div class="snow" aria-hidden="true">
+  {flakes.map((style) => (
+    <svg class="snow-flake" style={style} viewBox="-10 -10 20 20">
+      <path d="M0-9V9M-7.8-4.5 7.8 4.5M-7.8 4.5 7.8-4.5M-2.5-8 0-5.5 2.5-8M-2.5 8 0 5.5 2.5 8" />
+    </svg>
+  ))}
+</div>
+
+<style>
+  .snow {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    /* Above the page, below the header, WhatsApp button and cookie banner. */
+    z-index: 800;
+  }
+
+  .snow-flake {
+    position: absolute;
+    top: -20px;
+    left: var(--x);
+    width: var(--size);
+    height: var(--size);
+    fill: none;
+    /* A cool mid-tone, so it shows on both the dark and light sections. */
+    stroke: #8fb0d6;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    opacity: var(--alpha);
+    animation: snow-fall var(--duration) linear var(--delay) infinite;
+  }
+
+  @keyframes snow-fall {
+    to {
+      transform: translate3d(var(--drift), calc(100vh + 40px), 0) rotate(240deg);
+    }
+  }
+
+  /* Fewer flakes on phones. */
+  @media (max-width: 768px) {
+    .snow-flake:nth-child(even) {
+      display: none;
+    }
+  }
+
+  :global(.holiday-over) .snow {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .snow {
+      display: none;
+    }
+  }
+
+  @media print {
+    .snow {
+      display: none;
+    }
+  }
+</style>
