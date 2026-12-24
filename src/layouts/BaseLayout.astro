@@ -7,6 +7,7 @@ import Footer from '../components/Footer.astro';
 import WhatsAppWidget from '../components/WhatsAppWidget.astro';
 import ConsentDefaults from '../components/ConsentDefaults.astro';
 import CookieBanner from '../components/CookieBanner.astro';
+import Snow from '../components/Snow.astro';
 import '../styles/global.css';
 
 // Imported for the URL only. Vite hands back the fingerprinted path it wrote
@@ -122,6 +123,7 @@ const ogImageURL = new URL(ogImage, Astro.site).href;
     <Footer />
     <WhatsAppWidget />
     <CookieBanner />
+    <Snow />
 
     <!-- Scroll reveal.
 
