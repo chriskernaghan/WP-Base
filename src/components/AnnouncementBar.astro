@@ -3,11 +3,19 @@
 // scrolls away, while the fixed header follows it up using --bar-offset (set by
 // the script below). Without JavaScript the header simply stays one bar-height
 // down from the top, which is still a correct layout.
+//
+// Christmas closure: the holiday notice shows until 4 January 2027, then the
+// usual Google rating message comes back by itself (no redeploy needed). The
+// date check also switches off the snow (see Snow.astro).
 const reviews = 'https://share.google/HmqVC5OhdKakcRtS4';
 ---
 
 <div class="announce" id="announce" role="region" aria-label="Announcement">
-  <p class="announce-text">
+  <p class="announce-text announce-holiday">
+    <strong>Closed for Christmas, back on 4 January.</strong>
+    <span>Emergency? Email <a href="mailto:hello@wpbase.co.uk" class="announce-link">hello@wpbase.co.uk</a></span>
+  </p>
+  <p class="announce-text announce-usual">
     <span class="announce-stars" aria-hidden="true">★★★★★</span>
     <strong>5.0 on Google</strong>
     <span class="announce-msg">
@@ -17,6 +25,13 @@ const reviews = 'https://share.google/HmqVC5OhdKakcRtS4';
     <a href={reviews} target="_blank" rel="noopener" class="announce-link">Read the reviews<span aria-hidden="true"> →</span></a>
   </p>
 </div>
+
+<!-- Runs before the bar is painted, so nothing flashes once the holiday is over. -->
+<script is:inline>
+  if (Date.now() >= Date.parse('2027-01-04T00:00:00Z')) {
+    document.documentElement.classList.add('holiday-over');
+  }
+</script>
 
 <style is:global>
   :root {
@@ -46,6 +61,15 @@ const reviews = 'https://share.google/HmqVC5OhdKakcRtS4';
     font-size: 0.875rem;
     line-height: 1;
     white-space: nowrap;
+  }
+
+  .announce-usual,
+  .holiday-over .announce-holiday {
+    display: none;
+  }
+
+  .holiday-over .announce-usual {
+    display: flex;
   }
 
   .announce-stars {
@@ -98,6 +122,25 @@ const reviews = 'https://share.google/HmqVC5OhdKakcRtS4';
     }
     .announce-text {
       font-size: 0.8125rem;
+    }
+
+    /* The holiday notice needs two lines on a narrow screen. */
+    :root:not(.holiday-over) {
+      --bar-h: 56px;
+    }
+    .announce-holiday {
+      flex-direction: column;
+      gap: 0.4rem;
+      text-align: center;
+    }
+  }
+
+  @media (max-width: 360px) {
+    .announce {
+      padding: 0 0.5rem;
+    }
+    .announce-holiday {
+      font-size: 0.75rem;
     }
   }
 </style>
