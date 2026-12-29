@@ -1,54 +1,50 @@
 ---
 // Pricing.astro — three tiers plus a slim custom banner, monthly/annual toggle.
 // Annual = 10 months' price (two months free), shown as monthly equivalent.
-// CTAs link to Stripe Payment Links; the billing toggle swaps both price and href.
+// The billing toggle swaps the price. All buttons go to the contact form, and
+// the included time is stated under the grid rather than on each card.
 const tiers = [
   {
     tier: 'Silver',
     monthly: 99,
     annualMonthly: 82,
     annualTotal: 990,
-    hours: '5 hours included',
+    summary: 'I keep your site updated, backed up and monitored.',
     featured: false,
-    monthlyUrl: 'https://buy.stripe.com/14A6oG6ll1uu6eI0Gf1ZS00',
-    annualUrl: 'https://buy.stripe.com/8x2dR8aBB1uugTmex51ZS01',
     features: [
       'Core, plugin & theme updates',
       'Daily backups',
-      'Uptime monitoring',
+      'Security & uptime monitoring',
       'Monthly report + search data',
+      'Small fixes, such as swapping text or an image',
     ],
   },
   {
     tier: 'Gold',
-    monthly: 169,
-    annualMonthly: 140,
-    annualTotal: 1690,
-    hours: '10 hours included',
+    monthly: 199,
+    annualMonthly: 166,
+    annualTotal: 1990,
+    summary: "I also keep it fast and watch how it's doing in Google.",
     featured: true,
-    monthlyUrl: 'https://buy.stripe.com/14A5kCaBBgpo5aEdt11ZS02',
-    annualUrl: 'https://buy.stripe.com/3cIbJ0dNN0qq5aE4Wv1ZS03',
     features: [
       'Everything in Silver',
-      'Core Web Vitals tuning',
-      'Security scanning',
+      'Speed & Core Web Vitals tuning',
       'Search Console monitoring',
-      'Bug fixes & priority response',
+      'Regular changes & bug fixes',
+      'Priority response',
     ],
   },
   {
     tier: 'Platinum',
-    monthly: 239,
-    annualMonthly: 199,
-    annualTotal: 2390,
-    hours: '15 hours included',
+    monthly: 349,
+    annualMonthly: 291,
+    annualTotal: 3490,
+    summary: 'I also help you improve it.',
     featured: false,
-    monthlyUrl: 'https://buy.stripe.com/28EfZg8tt4GGdHadt11ZS04',
-    annualUrl: 'https://buy.stripe.com/14AcN43990qqfPifB91ZS05',
     features: [
       'Everything in Gold',
       'Quarterly SEO review',
-      'Content updates',
+      'Ongoing content updates',
       'Database optimisation',
       'Same-day support',
     ],
@@ -77,23 +73,29 @@ const tiers = [
           <span class="price-period">/month</span>
         </div>
         <div class="pricing-billed">billed annually (£{tier.annualTotal.toLocaleString('en-GB')})</div>
-        <div class="pricing-hours">⏱ {tier.hours}</div>
+        <p class="pricing-summary">{tier.summary}</p>
         <div class="pricing-divider"></div>
         <ul class="pricing-features">
           {tier.features.map((f) => <li>{f}</li>)}
         </ul>
-        <a href={tier.monthlyUrl} class="pricing-cta" data-monthly-url={tier.monthlyUrl} data-annual-url={tier.annualUrl}>Get Started</a>
+        <a href="#contact" class="pricing-cta">Get in touch</a>
       </div>
     ))}
   </div>
+  <p class="pricing-note">Silver includes up to an hour of changes a month, Gold up to three and Platinum up to six. I'll quote for anything bigger before starting.</p>
   <div class="pricing-custom">
     <div class="pricing-custom-text">
-      <h3>Need something bespoke?</h3>
-      <p>Flexible retainers for agencies and businesses with specific requirements.</p>
+      <h3>Development retainers, from £440 a month</h3>
+      <p>Eight or more hours of development a month, for agencies and businesses that send regular work. If you need something else, just ask.</p>
     </div>
     <a href="#contact" class="pricing-cta">Let's Talk</a>
   </div>
 </section>
+<style>
+  .pricing-summary { margin: 0.75rem 0 0; line-height: 1.5; }
+  .pricing-card.featured .pricing-summary { color: var(--snow); }
+  .pricing-note { max-width: 40rem; margin: 1.5rem auto 0; text-align: center; font-size: 0.95rem; line-height: 1.6; opacity: 0.8; }
+</style>
 <script>
   document.querySelectorAll('.billing-toggle').forEach((toggle) => {
     const grid = toggle.parentElement?.querySelector('.pricing-grid');
@@ -111,10 +113,6 @@ const tiers = [
         grid.querySelectorAll('.price-value').forEach((el) => {
           const value = el.getAttribute(mode === 'annual' ? 'data-annual' : 'data-monthly');
           if (value) el.textContent = value;
-        });
-        grid.querySelectorAll('.pricing-cta[data-monthly-url]').forEach((el) => {
-          const url = el.getAttribute(mode === 'annual' ? 'data-annual-url' : 'data-monthly-url');
-          if (url) el.setAttribute('href', url);
         });
       });
     });
